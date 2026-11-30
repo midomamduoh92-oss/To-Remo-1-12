@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday, Reemo ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@400;500&display=swap');
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:#33262c;
+  font-family:Poppins,Arial,sans-serif;
+  background:radial-gradient(circle at 20% 10%,#fff 0,#fff7fa 28%,transparent 50%),
+             linear-gradient(145deg,#f8eef2,#efe7f4);
+  display:flex;align-items:center;justify-content:center;padding:22px;
+}
+.card{
+  width:min(720px,100%); padding:30px 24px 26px; border-radius:30px;
+  background:rgba(255,255,255,.72); backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 22px 70px rgba(60,35,50,.16); text-align:center;
+}
+.lock h1,.content h1{font-family:"Playfair Display",serif;font-weight:600}
+.lock h1{font-size:34px;margin:8px 0}
+.lock p{opacity:.7}
+input{
+  width:min(360px,100%);padding:14px 16px;border:1px solid #ddd;
+  border-radius:15px;background:#fff;text-align:center;font-size:16px;outline:none;
+}
+button{
+  margin-top:10px;padding:13px 25px;border:0;border-radius:15px;
+  background:#33262c;color:white;font-size:15px;cursor:pointer;
+}
+#error{height:22px;color:#a63c57;margin-top:8px;font-size:13px}
+.hidden{display:none}
+.heart{font-size:28px;line-height:1}
+.content h1{font-size:43px;margin:5px 0 2px}
+.date{font-size:14px;letter-spacing:3px;opacity:.58;margin-bottom:20px}
+
+.signature{
+  position:relative;text-align:right;font-family:"Playfair Display",serif;
+  font-size:19px;font-style:italic;margin:3px 7px 18px;opacity:.8;
+}
+.message{
+  max-width:590px;margin:auto;font-size:16px;line-height:2;
+}
+.message .opening{font-family:"Playfair Display",serif;font-size:22px}
+.music{
+  margin-top:20px;display:inline-flex;align-items:center;gap:8px;
+  padding:10px 14px;border:1px solid rgba(60,35,50,.12);
+  border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer;
+  font-size:13px;
+}
+.note{opacity:.55;font-size:11px;margin-top:9px}
+@media(max-width:560px){
+ .card{padding:25px 15px 22px}
+ .content h1{font-size:35px}
+ .gallery img{height:245px}
+ .message{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="lock" class="lock">
+    <div class="heart">♡</div>
+    <h1>A little something for you...</h1>
+    <p>Enter the password 🤍</p>
+    <input id="pw" type="password" placeholder="Password" autocomplete="off">
+    <br>
+    <button onclick="openSite()">Open ♡</button>
+    <div id="error"></div>
+  </section>
+
+  <section id="content" class="content hidden">
+    <div class="heart">♡</div>
+    <h1>Happy Birthday, Reem</h1>
+    <div class="date">1 · 12 · 2026</div>
+
+    <div class="signature">from your friend Misho ♡</div>
+
+    <div class="message">
+      <div class="opening">To my best Remo,</div>
+      <p>
+        Happy birthday to one of the sweetest people I know 🤍<br>
+        I hope this new year of your life brings you the kind of happiness
+        that stays, the little moments that make you smile for no reason,
+        and everything you’ve been wishing for.<br>
+        Stay exactly as you are — special, beautiful, and impossible not to care about.
+        I’m really glad you’re here, and I hope today reminds you how loved you are. + يارب تبطلي لماضة 😂 
+      </p>
+      <p>Have the prettiest birthday, Remo. 🎂</p>
+    </div>
+
+    <button class="music" onclick="toggleMusic()" id="musicBtn">♫ Play a little music</button>
+    <div class="note">tap the button for a soft birthday melody</div>
+  </section>
+</main>
+
+<script>
+const PASSWORD = "1/12 Remo";
+let audioContext = null;
+let playing = false;
+let melodyTimer = null;
+let noteIndex = 0;
+
+function openSite(){
+  if(document.getElementById("pw").value === PASSWORD){
+    document.getElementById("lock").classList.add("hidden");
+    document.getElementById("content").classList.remove("hidden");
+  }else{
+    document.getElementById("error").textContent="Not quite 👀";
+  }
+}
+document.getElementById("pw").addEventListener("keydown",e=>{
+  if(e.key==="Enter") openSite();
+});
+
+// A gentle, recognizable "Happy Birthday" melody in C major.
+const melody = [
+  [392.00,.34],[392.00,.34],[440.00,.68],[392.00,.68],[523.25,.68],[493.88,1.0],
+  [392.00,.34],[392.00,.34],[440.00,.68],[392.00,.68],[587.33,.68],[523.25,1.0],
+  [392.00,.34],[392.00,.34],[783.99,.68],[659.25,.68],[523.25,.68],[493.88,.68],[440.00,1.0],
+  [698.46,.34],[698.46,.34],[659.25,.68],[523.25,.68],[587.33,.68],[523.25,1.15]
+];
+
+function playNote(frequency, duration){
+  const now = audioContext.currentTime;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(frequency, now);
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.12, now + 0.025);
+  gain.gain.setValueAtTime(0.12, now + Math.max(0.04, duration - 0.08));
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function playNextNote(){
+  if(!playing) return;
+  const [frequency, duration] = melody[noteIndex];
+  playNote(frequency, duration * 0.88);
+  noteIndex = (noteIndex + 1) % melody.length;
+  melodyTimer = setTimeout(playNextNote, duration * 1000);
+}
+
+async function toggleMusic(){
+  const btn = document.getElementById("musicBtn");
+  if(!audioContext){
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContextClass){
+      document.querySelector(".note").textContent = "Your browser does not support audio playback.";
+      return;
+    }
+    audioContext = new AudioContextClass();
+  }
+  if(audioContext.state === "suspended") await audioContext.resume();
+
+  if(playing){
+    playing = false;
+    clearTimeout(melodyTimer);
+    btn.innerHTML = '<span class="music-icon">♫</span> CLICK HERE';
+  }else{
+    playing = true;
+    btn.innerHTML = '<span class="music-icon">Ⅱ</span> PAUSE MUSIC';
+    playNextNote();
+  }
+}
+</script>
+</body>
+</html>
